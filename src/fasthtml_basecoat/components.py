@@ -4,7 +4,7 @@ from typing import Literal
 
 from fasthtml.components import ft_html
 
-BASECOAT_VERSION = '1.2.1'
+BASECOAT_VERSION = '1.3.0'
 STYLES = ('luma', 'lyra', 'maia', 'mira', 'nova', 'rhea', 'sera', 'vega')
 Style = Literal['luma', 'lyra', 'maia', 'mira', 'nova', 'rhea', 'sera', 'vega']
 
