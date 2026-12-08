@@ -92,6 +92,25 @@ def test_unsupported_documentation_is_reported(upstream):
     assert skipped == ["unknown"]
 
 
+def test_input_group_uses_its_own_documentation(upstream):
+    source, _ = upstream
+    (source / "src/css/components/input.css").write_text(".input {} .input-group {}")
+    docs = source / "site/src/docs/components"
+    (docs / "input.mdx").write_text(
+        '<input class="input">\n<div class="input-group"><input></div>'
+    )
+    (docs / "input-group.mdx").write_text(
+        '### HTML structure\n<dl><dt><code>&lt;div class="input-group"&gt;</code></dt>'
+        "<dd>The root shell.</dd></dl>"
+    )
+
+    components, skipped = parse_components(source)
+    assert skipped == []
+    assert "Input" in {item.name for item in components}
+    (input_group,) = (item for item in components if item.name == "InputGroup")
+    assert input_group.description == "The root shell."
+
+
 def test_chart_is_not_exposed_without_its_javascript_integration(upstream):
     source, _ = upstream
     (source / "src/css/components/chart.css").write_text(".chart { color: red; }")

@@ -132,6 +132,8 @@ def parse_css(css):
 
 
 def belongs(slug, css_class):
+    if slug == "input" and css_class == "input-group":
+        return False
     return (
         css_class == slug
         or css_class.startswith(slug + "-")
