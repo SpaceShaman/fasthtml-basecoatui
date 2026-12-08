@@ -4,7 +4,7 @@ from typing import Literal
 
 from fasthtml.components import ft_html
 
-BASECOAT_VERSION = '1.3.0'
+BASECOAT_VERSION = '1.4.5'
 STYLES = ('luma', 'lyra', 'maia', 'mira', 'nova', 'rhea', 'sera', 'vega')
 Style = Literal['luma', 'lyra', 'maia', 'mira', 'nova', 'rhea', 'sera', 'vega']
 
@@ -22,6 +22,7 @@ __all__ = [
     'BubbleGroup',
     'Button',
     'ButtonGroup',
+    'Calendar',
     'Card',
     'CardAction',
     'Carousel',
@@ -31,12 +32,16 @@ __all__ = [
     'ComboboxTriggerIcon',
     'Command',
     'CommandDialog',
+    'ContextMenu',
+    'DatePicker',
     'Dialog',
     'Drawer',
     'DropdownMenu',
     'Empty',
     'Field',
+    'FieldSeparator',
     'Fieldset',
+    'HoverCard',
     'Input',
     'InputGroup',
     'InputOtp',
@@ -45,12 +50,16 @@ __all__ = [
     'Kbd',
     'Label',
     'Marker',
+    'Menubar',
     'Message',
     'MessageGroup',
     'NativeSelect',
+    'NavigationMenu',
     'Popover',
     'Progress',
+    'Questionnaire',
     'Radio',
+    'Resizable',
     'Select',
     'Sheet',
     'Sidebar',
@@ -105,6 +114,7 @@ def AlertDialog(
     **attrs,
 ):
     'Native modal dialog. Add aria-labelledby and aria-describedby when title and description are present. Use data-size="sm" for the compact upstream size.'
+    attrs.setdefault('role', 'alertdialog')
     classes = ' '.join(filter(None, ('alert-dialog', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -115,10 +125,10 @@ def Attachment(
     size: Literal['default', 'sm', 'xs'] | None = None,
     state: Literal['error', 'idle'] | None = None,
     cls: str = "",
-    tag: str = 'li',
+    tag: str = 'div',
     **attrs,
 ):
-    'Basecoat Attachment.'
+    'Use a list item inside a file list or a div for a standalone file.'
     if orientation is not None:
         attrs['data-orientation'] = _option('orientation', orientation, ('vertical',))
     if size is not None:
@@ -185,7 +195,7 @@ def Breadcrumb(
     tag: str = 'nav',
     **attrs,
 ):
-    'Basecoat Breadcrumb.'
+    'Navigation landmark. Give it an accessible name such as Breadcrumb.'
     classes = ' '.join(filter(None, ('breadcrumb', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -198,7 +208,7 @@ def Bubble(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat Bubble.'
+    'Message bubble. Use data-align="end" for an outgoing bubble.'
     if align is not None:
         attrs['data-align'] = _option('align', align, ('end',))
     if variant is not None:
@@ -210,11 +220,10 @@ def Bubble(
 def BubbleGroup(
     *children,
     cls: str = "",
-    tag: str = 'ol',
+    tag: str = 'div',
     **attrs,
 ):
-    'Basecoat BubbleGroup.'
-    attrs.setdefault('role', 'list')
+    'Groups closely spaced bubbles from the same sender.'
     classes = ' '.join(filter(None, ('bubble-group', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -243,11 +252,22 @@ def ButtonGroup(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat ButtonGroup.'
+    'Give related controls a group label when it clarifies their purpose.'
     attrs.setdefault('role', 'group')
     if orientation is not None:
         attrs['data-orientation'] = _option('orientation', orientation, ('vertical',))
     classes = ' '.join(filter(None, ('button-group', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def Calendar(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Basecoat mounts the inline calendar here.'
+    classes = ' '.join(filter(None, ('calendar', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
@@ -271,7 +291,7 @@ def CardAction(
     tag: str = 'div',
     **attrs,
 ):
-    'Action or metadata placed in the top-right of the header. Use <menu class="card-action"> when the content is a list of commands.'
+    'Action or metadata placed in the top inline-end of the header. Use <menu class="card-action"> when the content is a list of commands.'
     classes = ' '.join(filter(None, ('card-action', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -283,7 +303,7 @@ def Carousel(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat Carousel.'
+    'Carousel root. Use data-orientation="vertical" for a vertical carousel.'
     attrs.setdefault('role', 'region')
     if orientation is not None:
         attrs['data-orientation'] = _option('orientation', orientation, ('vertical',))
@@ -311,7 +331,7 @@ def CodeBlock(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat CodeBlock.'
+    'Wraps the code and its controls.'
     if size is not None:
         attrs['data-size'] = _option('size', size, ('sm',))
     if variant is not None:
@@ -326,7 +346,7 @@ def Combobox(
     tag: str = 'div',
     **attrs,
 ):
-    'Root element. Add data-auto-highlight="true" to make the first visible option active when the list opens or filters. Add data-format="object" to serialize selected values as objects. Add data-filter="manual" when your app owns filtering.'
+    'Root element. Add data-auto-highlight="true" to make the first visible option active when the list opens or filters. Add data-close-on-select="true" to close after choosing in multiple mode. Add data-format="object" to serialize selected values as objects. Add data-filter="manual" when your app owns filtering.'
     classes = ' '.join(filter(None, ('combobox', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -364,13 +384,35 @@ def CommandDialog(
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
+def ContextMenu(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Wrapper containing a target followed by its menu.'
+    classes = ' '.join(filter(None, ('context-menu', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def DatePicker(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Groups the submitted value and the calendar. Add data-stay-open to keep the popup open after selection.'
+    classes = ' '.join(filter(None, ('date-picker', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
 def Dialog(
     *children,
     cls: str = "",
     tag: str = 'dialog',
     **attrs,
 ):
-    'Native modal dialog. Add aria-labelledby="{ TITLE_ID }" and aria-describedby="{ DESCRIPTION_ID }" when title and description are present. Add width utilities to the inner <div> when a dialog needs a custom size. The macro also adds backdrop-click close handling.'
+    'Native modal dialog. Add aria-labelledby="{ TITLE_ID }" and aria-describedby="{ DESCRIPTION_ID }" when title and description are present. Add width utilities to the inner <div> when a dialog needs a custom size. The example uses pointer handlers to close on a backdrop click while keeping clicks inside the dialog open.'
     classes = ' '.join(filter(None, ('dialog', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -418,11 +460,22 @@ def Field(
     tag: str = 'div',
     **attrs,
 ):
-    'Single field wrapper. Add data-orientation when needed.'
+    'Single field wrapper. Supports data-orientation="horizontal|responsive" , data-invalid , and data-disabled="true" .'
     attrs.setdefault('role', 'group')
     if orientation is not None:
         attrs['data-orientation'] = _option('orientation', orientation, ('horizontal', 'responsive'))
     classes = ' '.join(filter(None, ('field', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def FieldSeparator(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Horizontal divider between field groups. Contains <hr role="separator" /> and an optional centered <span> label.'
+    classes = ' '.join(filter(None, ('field-separator', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
@@ -432,8 +485,19 @@ def Fieldset(
     tag: str = 'fieldset',
     **attrs,
 ):
-    'Native group for related fields. Use <legend> for the label and a following <p> for description.'
+    'Native group for related fields. Use <legend> (optional data-variant="label" for label sizing) and a following <p> for description.'
     classes = ' '.join(filter(None, ('fieldset', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def HoverCard(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Relative wrapper for the trigger and preview. Keeps its normal display: use <span> in running text or add w-fit on a block wrapper so centered previews align to the trigger.'
+    classes = ' '.join(filter(None, ('hover-card', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
@@ -456,7 +520,7 @@ def InputGroup(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat InputGroup.'
+    'The root shell. Add role="group" and an accessible label only when the group itself needs to be named.'
     if orientation is not None:
         attrs['data-orientation'] = _option('orientation', orientation, ('vertical',))
     classes = ' '.join(filter(None, ('input-group', cls)))
@@ -469,7 +533,7 @@ def InputOtp(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat InputOtp.'
+    'Input OTP root.'
     classes = ' '.join(filter(None, ('input-otp', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -494,11 +558,10 @@ def Item(
 def ItemGroup(
     *children,
     cls: str = "",
-    tag: str = 'div',
+    tag: str = 'ul',
     **attrs,
 ):
-    'Groups related items. Use role="listitem" on child items when they are not native list items.'
-    attrs.setdefault('role', 'list')
+    'Groups related items. Use a native list item for each row. Place linked rows inside the list item so the anchor keeps its link role.'
     classes = ' '.join(filter(None, ('item-group', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -539,6 +602,18 @@ def Marker(
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
+def Menubar(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Named bar containing one wrapper per menu.'
+    attrs.setdefault('role', 'menubar')
+    classes = ' '.join(filter(None, ('menubar', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
 def Message(
     *children,
     align: Literal['end'] | None = None,
@@ -546,7 +621,7 @@ def Message(
     tag: str = 'li',
     **attrs,
 ):
-    'Basecoat Message.'
+    'One message in a conversation list. Use data-align="end" for outgoing messages.'
     if align is not None:
         attrs['data-align'] = _option('align', align, ('end',))
     classes = ' '.join(filter(None, ('message', cls)))
@@ -556,11 +631,10 @@ def Message(
 def MessageGroup(
     *children,
     cls: str = "",
-    tag: str = 'ol',
+    tag: str = 'div',
     **attrs,
 ):
-    'Basecoat MessageGroup.'
-    attrs.setdefault('role', 'list')
+    'Stacks consecutive bubbles from the same sender with shared grouped spacing and corners.'
     classes = ' '.join(filter(None, ('message-group', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -571,8 +645,19 @@ def NativeSelect(
     tag: str = 'select',
     **attrs,
 ):
-    'Basecoat NativeSelect.'
+    'The browser renders and manages the control. Associate it with a label.'
     classes = ' '.join(filter(None, ('select', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def NavigationMenu(
+    *children,
+    cls: str = "",
+    tag: str = 'nav',
+    **attrs,
+):
+    'Navigation landmark. Use an accessible label to distinguish it from other navigation landmarks.'
+    classes = ' '.join(filter(None, ('navigation-menu', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
@@ -599,15 +684,37 @@ def Progress(
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
+def Questionnaire(
+    *children,
+    cls: str = "",
+    tag: str = 'form',
+    **attrs,
+):
+    'Groups the questions and submits the named controls.'
+    classes = ' '.join(filter(None, ('questionnaire', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
 def Radio(
     *children,
     cls: str = "",
     tag: str = 'input',
     **attrs,
 ):
-    'Basecoat Radio.'
+    'Give each radio a label and a distinct value. Use the same name for mutually exclusive choices.'
     attrs.setdefault('type', 'radio')
     classes = ' '.join(filter(None, ('input', cls)))
+    return ft_html(tag, *children, cls=classes, **attrs)
+
+
+def Resizable(
+    *children,
+    cls: str = "",
+    tag: str = 'div',
+    **attrs,
+):
+    'Group with three direct children in order.'
+    classes = ' '.join(filter(None, ('resizable', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
 
@@ -629,7 +736,7 @@ def Sheet(
     tag: str = 'dialog',
     **attrs,
 ):
-    'Basecoat Sheet.'
+    'Native dialog. Associate its heading with aria-labelledby ; use data-side to choose an edge.'
     if side is not None:
         attrs['data-side'] = _option('side', side, ('bottom', 'left', 'right', 'top'))
     classes = ' '.join(filter(None, ('sheet', cls)))
@@ -695,7 +802,7 @@ def Table(
     tag: str = 'table',
     **attrs,
 ):
-    'Basecoat Table.'
+    'Use native table markup. An optional caption names the table.'
     classes = ' '.join(filter(None, ('table', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -706,7 +813,7 @@ def TableContainer(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat TableContainer.'
+    'Optional wrapper for horizontal scrolling.'
     classes = ' '.join(filter(None, ('table-container', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -741,7 +848,7 @@ def Toast(
     tag: str = 'li',
     **attrs,
 ):
-    'Basecoat Toast.'
+    'One notification.'
     if category is not None:
         attrs['data-category'] = _option('category', category, ('error', 'loading'))
     if toast_swipe is not None:
@@ -756,8 +863,7 @@ def ToastContent(
     tag: str = 'div',
     **attrs,
 ):
-    'Basecoat ToastContent.'
-    attrs.setdefault('role', 'status')
+    'Wraps the message and controls. Use role="status" for updates or role="alert" for errors.'
     classes = ' '.join(filter(None, ('toast-content', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
 
@@ -768,7 +874,7 @@ def Trace(
     tag: str = 'ol',
     **attrs,
 ):
-    'Basecoat Trace.'
+    'Ordered list of activity steps.'
     attrs.setdefault('role', 'list')
     classes = ' '.join(filter(None, ('trace', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
@@ -777,9 +883,9 @@ def Trace(
 def TraceLine(
     *children,
     cls: str = "",
-    tag: str = 'summary',
+    tag: str = 'p',
     **attrs,
 ):
-    'Basecoat TraceLine.'
+    'Static step. Use a link for navigation, or a <summary class="trace-line"> inside <details> for expandable output.'
     classes = ' '.join(filter(None, ('trace-line', cls)))
     return ft_html(tag, *children, cls=classes, **attrs)
